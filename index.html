@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="D-Day" />
+  <title>D-Day</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #000000;
+      --text-sec: #8E8E93;
+      --border: #E5E5EA;
+      --accent: #007AFF;
+      --danger: #FF3B30;
+      --safe-top: env(safe-area-inset-top, 44px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1C1C1E;
+        --text: #FFFFFF;
+        --text-sec: #8E8E93;
+        --border: #2C2C2E;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 80px);
+      min-height: 100vh;
+    }
+    .container { max-width: 500px; margin: 0 auto; padding: 0 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 14px; padding: 4px 4px 0;
+    }
+    .today-label { font-size: 13px; font-weight: 600; color: var(--text-sec); margin-bottom: 2px; }
+    h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+    .header-btns { display: flex; gap: 10px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--card); color: var(--accent); font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer;
+    }
+    .unit-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      background: rgba(142, 142, 147, 0.14); padding: 3px; border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .unit-tab {
+      border: none; background: transparent; color: var(--text-sec);
+      font-size: 13px; font-weight: 600; padding: 7px 0; border-radius: 9px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .unit-tab.active {
+      background: var(--card); color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .hero-card {
+      border-radius: 22px; padding: 22px; color: #FFFFFF; margin-bottom: 20px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12); position: relative; cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .hero-card:active { transform: scale(0.98); }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .hero-badge {
+      background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .hero-icon { font-size: 28px; }
+    .hero-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hero-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .hero-date { font-size: 13px; opacity: 0.85; }
+    .hero-dday {
+      font-size: 30px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1;
+      text-align: right; white-space: nowrap;
+    }
+    .hero-dday.compact { font-size: 22px; }
+    .theme-blue { background: linear-gradient(135deg, #007AFF, #5856D6); }
+    .theme-pink { background: linear-gradient(135deg, #FF2D55, #FF375F); }
+    .theme-purple { background: linear-gradient(135deg, #AF52DE, #5856D6); }
+    .theme-orange { background: linear-gradient(135deg, #FF9500, #FF3B30); }
+    .theme-green { background: linear-gradient(135deg, #34C759, #00C7BE); }
+    .theme-dark { background: linear-gradient(135deg, #2C2C2E, #1C1C1E); }
+    .section-title { font-size: 14px; font-weight: 700; color: var(--text-sec); margin: 0 0 10px 6px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-emoji {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .item-title { font-size: 16px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 12px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-right { text-align: right; flex-shrink: 0; }
+    .item-dday { font-size: 19px; font-weight: 800; }
+    .item-dday.compact { font-size: 15px; }
+    .item-unit-tag { font-size: 11px; color: var(--text-sec); margin-top: 2px; }
+    .dday-future { color: var(--accent); }
+    .dday-today { color: var(--danger); }
+    .dday-past { color: var(--text); }
+    .empty { text-align: center; padding: 60px 20px; color: var(--text-sec); }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg); width: 100%; max-width: 500px;
+      height: calc(100vh - var(--safe-top) - 16px);
+      max-height: 92vh;
+      border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header {
+      background: var(--card); padding: 16px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .modal-header button {
+      background: none; border: none; font-size: 16px; color: var(--accent);
+      cursor: pointer; padding: 4px 6px;
+    }
+    .modal-header button.bold { font-weight: 700; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-body {
+      padding: 18px 16px calc(var(--safe-bottom) + 30px);
+      overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch;
+    }
+    .form-group { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--text-sec); margin-bottom: 8px; display: block; }
+    input[type="text"], input[type="date"], textarea {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      font-size: 16px; font-family: inherit; outline: none;
+    }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .emoji-opt {
+      aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent;
+      background: var(--bg); font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .emoji-opt.selected { border-color: var(--accent); background: rgba(0,122,255,0.1); }
+    .color-row { display: flex; gap: 12px; }
+    .color-opt {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+    }
+    .color-opt.selected { border-color: var(--text); transform: scale(1.1); }
+    .unit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .unit-opt {
+      padding: 10px 4px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600;
+      text-align: center; cursor: pointer;
+    }
+    .unit-opt.selected {
+      border-color: var(--accent); background: rgba(0,122,255,0.12); color: var(--accent); font-weight: 700;
+    }
+    .radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; cursor: pointer; }
+    .radio-item input { margin-top: 4px; accent-color: var(--accent); transform: scale(1.2); }
+    .radio-title { font-size: 15px; font-weight: 600; }
+    .radio-desc { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .primary-save-btn {
+      width: 100%; padding: 16px; border-radius: 14px; border: none;
+      background: var(--accent); color: #FFFFFF; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 4px;
+    }
+    .delete-btn {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: var(--card); color: var(--danger); font-size: 16px; font-weight: 600;
+      cursor: pointer; margin-top: 10px;
+    }
+    .milestone-row {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .milestone-row:last-child { border-bottom: none; }
+    .conv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .conv-box { background: var(--bg); padding: 12px; border-radius: 12px; }
+    .conv-label { font-size: 11px; color: var(--text-sec); margin-bottom: 4px; font-weight: 600; }
+    .conv-val { font-size: 16px; font-weight: 800; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="today-label" id="todayText"></div>
+        <h1>D-Day</h1>
+      </div>
+      <div class="header-btns">
+        <button class="icon-btn" onclick="openBackup()" title="백업/복원">⚙️</button>
+        <button class="icon-btn" onclick="openForm()" title="추가">＋</button>
+      </div>
+    </header>
+
+    <div class="unit-bar" id="globalUnitBar">
+      <button class="unit-tab active" data-unit="auto" onclick="setGlobalUnit('auto')">개별설정</button>
+      <button class="unit-tab" data-unit="day" onclick="setGlobalUnit('day')">일</button>
+      <button class="unit-tab" data-unit="week" onclick="setGlobalUnit('week')">주</button>
+      <button class="unit-tab" data-unit="month" onclick="setGlobalUnit('month')">월</button>
+      <button class="unit-tab" data-unit="year" onclick="setGlobalUnit('year')">년</button>
+    </div>
+
+    <div id="heroContainer"></div>
+    <div id="listSection">
+      <div class="section-title" id="listHeader">전체 일정</div>
+      <div class="list" id="ddayList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <button onclick="closeModal('formModal')">취소</button>
+        <span class="modal-title" id="formModalTitle">새 디데이</span>
+        <button class="bold" onclick="saveItem()">저장</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <span class="form-label">아이콘 선택</span>
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <span class="form-label" style="margin-top:14px;">카드 테마 색상</span>
+          <div class="color-row" id="colorRow"></div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">기념일 / 일정 이름</span>
+          <input type="text" id="inputTitle" placeholder="예: 결혼기념일, 시험일, 여행" />
+          <div class="divider"></div>
+          <span class="form-label">날짜 선택</span>
+          <input type="date" id="inputDate" />
+          <div class="divider"></div>
+          <span class="form-label">기본 표시 단위</span>
+          <div class="unit-grid" id="unitGrid">
+            <div class="unit-opt selected" data-u="day" onclick="selectUnit('day')">일 (D-Day)</div>
+            <div class="unit-opt" data-u="week" onclick="selectUnit('week')">주 (Week)</div>
+            <div class="unit-opt" data-u="month" onclick="selectUnit('month')">월 (Month)</div>
+            <div class="unit-opt" data-u="year" onclick="selectUnit('year')">년 (Year)</div>
+          </div>
+          <div class="divider"></div>
+          <span class="form-label">메모 (선택)</span>
+          <input type="text" id="inputMemo" placeholder="간단한 메모를 남겨보세요" />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">계산 방식 선택</span>
+          <label class="radio-item">
+            <input type="radio" name="calcMode" value="dday" checked />
+            <div>
+              <div class="radio-title">일반 디데이 (D-Day)</div>
+              <div class="radio-desc">목표일까지 남은 기간 또는 지난 기간을 계산합니다.</div>
+            </div>
+          </label>
+          <div class="divider"></div>
+          <label class="radio-item">
+            <input type="radio" name="calcMode" value="dayone" />
+            <div>
+              <div class="radio-title">1일부터 카운트 (기념일 경과)</div>
+              <div class="radio-desc">선택한 날짜를 1일째로 계산하여 경과 기간을 표시합니다.</div>
+            </div>
+          </label>
+          <div class="divider"></div>
+          <label class="radio-item">
+            <input type="radio" name="calcMode" value="annual" />
+            <div>
+              <div class="radio-title">매년 반복 (생일·기념일)</div>
+              <div class="radio-desc">매년 돌아오는 기념일까지 남은 기간과 몇 주년인지 자동 계산합니다.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="radio-item" style="padding:0; align-items:center; justify-content:space-between;">
+            <span class="radio-title">상단 대표 카드로 고정</span>
+            <input type="checkbox" id="inputPinned" style="transform:scale(1.3);" />
+          </label>
+        </div>
+
+        <button class="primary-save-btn" onclick="saveItem()">저장하기</button>
+        <button class="delete-btn" id="deleteBtn" style="display:none;" onclick="deleteItem()">이 디데이 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <button onclick="closeModal('detailModal')">닫기</button>
+        <span class="modal-title">상세 및 단위별 계산</span>
+        <button class="bold" onclick="editCurrentItem()">수정</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <button onclick="closeModal('backupModal')">닫기</button>
+        <span class="modal-title">데이터 백업 및 복원</span>
+        <span style="width:36px;"></span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <span class="form-label">데이터 내보내기 (백업)</span>
+          <p style="font-size:13px; color:var(--text-sec); margin-bottom:10px;">
+            기기를 바꾸거나 브라우저 캐시를 지우기 전 아래 백업 코드를 복사해 메모장에 보관하세요.
+          </p>
+          <button onclick="copyBackup()" style="width:100%; padding:12px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:14px;">백업 데이터 복사하기</button>
+        </div>
+        <div class="form-group">
+          <span class="form-label">데이터 불러오기 (복원)</span>
+          <textarea id="restoreInput" rows="4" placeholder="복사해 둔 백업 코드를 여기에 붙여넣으세요" style="background:var(--bg); padding:10px; border-radius:10px; margin-bottom:10px;"></textarea>
+          <button onclick="restoreBackup()" style="width:100%; padding:12px; border-radius:10px; border:none; background:var(--card); border:1px solid var(--accent); color:var(--accent); font-weight:700; font-size:14px;">데이터 복원하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMOJIS = ['❤️', '🎂', '✈️', '📚', '💍', '🎉', '👶', '🎓', '💼', '🏆', '🏠', '⭐'];
+    const THEMES = [
+      { id: 'blue', color: '#007AFF' },
+      { id: 'pink', color: '#FF2D55' },
+      { id: 'purple', color: '#AF52DE' },
+      { id: 'orange', color: '#FF9500' },
+      { id: 'green', color: '#34C759' },
+      { id: 'dark', color: '#2C2C2E' }
+    ];
+
+    let items = JSON.parse(localStorage.getItem('ios_dday_items') || '[]');
+    let selectedEmoji = '❤️';
+    let selectedTheme = 'blue';
+    let selectedUnit = 'day';
+    let globalUnit = 'auto';
+    let editingId = null;
+    let viewingId = null;
+
+    if (items.length === 0) {
+      const sampleDate = new Date();
+      sampleDate.setDate(sampleDate.getDate() + 100);
+      items = [{
+        id: Date.now().toString(),
+        title: '특별한 100일 기념일',
+        date: sampleDate.toISOString().split('T')[0],
+        memo: '상단 탭에서 일·주·월·년 단위로 바로 바꿔볼 수 있어요',
+        mode: 'dday',
+        unit: 'day',
+        emoji: '🎉',
+        theme: 'pink',
+        pinned: true
+      }];
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('ios_dday_items', JSON.stringify(items));
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function formatKoreanDate(str) {
+      const d = parseLocalDate(str);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. (${days[d.getDay()]})`;
+    }
+
+    function getCalendarDiff(fromDate, toDate) {
+      let start = new Date(fromDate);
+      let end = new Date(toDate);
+      let future = true;
+      if (start > end) {
+        [start, end] = [end, start];
+        future = false;
+      }
+
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+        days += prevMonthLastDay;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const totalMonths = years * 12 + months;
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const totalDays = Math.round((end - start) / msPerDay);
+
+      return { years, months, days, totalMonths, totalDays, future };
+    }
+
+    function formatByUnit(fromDate, toDate, unit, isDayOne = false) {
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const rawDiff = Math.round((toDate - fromDate) / msPerDay);
+
+      if (isDayOne) {
+        const passedDays = -rawDiff + 1;
+        if (passedDays <= 0) {
+          return formatByUnit(fromDate, toDate, unit, false);
+        }
+        if (unit === 'day') {
+          return { label: `${passedDays.toLocaleString()}일째`, sub: '1일부터 카운트', compact: false };
+        }
+        if (unit === 'week') {
+          const w = Math.floor(passedDays / 7);
+          const d = passedDays % 7;
+          const label = w === 0 ? `${d}일째` : (d === 0 ? `${w}주째` : `${w}주 ${d}일째`);
+          return { label, sub: `총 ${passedDays.toLocaleString()}일째`, compact: label.length > 6 };
+        }
+        const startInclusive = new Date(toDate);
+        startInclusive.setDate(startInclusive.getDate() - 1);
+        const cal = getCalendarDiff(startInclusive, fromDate);
+        if (unit === 'month') {
+          const label = cal.totalMonths === 0 ? `${cal.days}일째` : (cal.days === 0 ? `${cal.totalMonths}개월째` : `${cal.totalMonths}개월 ${cal.days}일째`);
+          return { label, sub: `총 ${passedDays.toLocaleString()}일째`, compact: label.length > 6 };
+        }
+        if (unit === 'year') {
+          let parts = [];
+          if (cal.years > 0) parts.push(`${cal.years}년`);
+          if (cal.months > 0) parts.push(`${cal.months}개월`);
+          if (cal.days > 0 || parts.length === 0) parts.push(`${cal.days}일`);
+          const label = parts.join(' ') + '째';
+          return { label, sub: `총 ${passedDays.toLocaleString()}일째`, compact: label.length > 6 };
+        }
+      }
+
+      if (rawDiff === 0) {
+        return { label: 'D-Day', sub: '오늘', compact: false };
+      }
+
+      const isFuture = rawDiff > 0;
+      const absDays = Math.abs(rawDiff);
+      const suffix = isFuture ? '남음' : '지남';
+
+      if (unit === 'day') {
+        return {
+          label: isFuture ? `D-${absDays.toLocaleString()}` : `D+${absDays.toLocaleString()}`,
+          sub: isFuture ? '남은 일수' : '지난 일수',
+          compact: false
+        };
+      }
+
+      if (unit === 'week') {
+        const w = Math.floor(absDays / 7);
+        const d = absDays % 7;
+        const mainText = w === 0 ? `${d}일` : (d === 0 ? `${w}주` : `${w}주 ${d}일`);
+        const label = `${mainText} ${suffix}`;
+        return { label, sub: isFuture ? `D-${absDays}` : `D+${absDays}`, compact: label.length > 6 };
+      }
+
+      const cal = getCalendarDiff(fromDate, toDate);
+
+      if (unit === 'month') {
+        const mainText = cal.totalMonths === 0
+          ? `${cal.days}일`
+          : (cal.days === 0 ? `${cal.totalMonths}개월` : `${cal.totalMonths}개월 ${cal.days}일`);
+        const label = `${mainText} ${suffix}`;
+        return { label, sub: isFuture ? `D-${absDays}` : `D+${absDays}`, compact: label.length > 6 };
+      }
+
+      if (unit === 'year') {
+        let parts = [];
+        if (cal.years > 0) parts.push(`${cal.years}년`);
+        if (cal.months > 0) parts.push(`${cal.months}개월`);
+        if (cal.days > 0 || parts.length === 0) parts.push(`${cal.days}일`);
+        const label = `${parts.join(' ')} ${suffix}`;
+        return { label, sub: isFuture ? `D-${absDays}` : `D+${absDays}`, compact: label.length > 6 };
+      }
+    }
+
+    function calcStatus(item) {
+      const today = getToday();
+      const target = parseLocalDate(item.date);
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const diff = Math.round((target - today) / msPerDay);
+      const activeUnit = globalUnit === 'auto' ? (item.unit || 'day') : globalUnit;
+
+      if (item.mode === 'dayone') {
+        const res = formatByUnit(today, target, activeUnit, true);
+        const cls = diff <= 0 ? 'dday-past' : 'dday-future';
+        return { ...res, cls };
+      }
+
+      if (item.mode === 'annual') {
+        let next = new Date(today.getFullYear(), target.getMonth(), target.getDate());
+        if (next < today) next.setFullYear(today.getFullYear() + 1);
+        const nextDiff = Math.round((next - today) / msPerDay);
+        const years = next.getFullYear() - target.getFullYear();
+        const yearText = years > 0 ? `${years}주년 · ` : '';
+        if (nextDiff === 0) {
+          return { label: 'D-Day', cls: 'dday-today', sub: `${yearText}오늘 기념일`, compact: false };
+        }
+        const res = formatByUnit(today, next, activeUnit, false);
+        return {
+          label: res.label,
+          cls: 'dday-future',
+          sub: `${yearText}${next.getMonth() + 1}월 ${next.getDate()}일`,
+          compact: res.compact
+        };
+      }
+
+      const res = formatByUnit(today, target, activeUnit, false);
+      const cls = diff === 0 ? 'dday-today' : (diff > 0 ? 'dday-future' : 'dday-past');
+      return { ...res, cls };
+    }
+
+    function setGlobalUnit(u) {
+      globalUnit = u;
+      document.querySelectorAll('#globalUnitBar .unit-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.unit === u);
+      });
+      render();
+    }
+
+    function render() {
+      const today = getToday();
+      const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      document.getElementById('todayText').textContent =
+        `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 ${days[today.getDay()]}`;
+
+      const heroContainer = document.getElementById('heroContainer');
+      const listEl = document.getElementById('ddayList');
+      heroContainer.innerHTML = '';
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        document.getElementById('listHeader').style.display = 'none';
+        listEl.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div>등록된 기념일이 없습니다.<br>우측 상단 <b>＋</b> 버튼을 눌러 추가해보세요.</div></div>`;
+        return;
+      }
+
+      document.getElementById('listHeader').style.display = 'block';
+      const pinnedItem = items.find(i => i.pinned);
+
+      if (pinnedItem) {
+        const st = calcStatus(pinnedItem);
+        heroContainer.innerHTML = `
+          <div class="hero-card theme-${pinnedItem.theme}" onclick="openDetail('${pinnedItem.id}')">
+            <div class="hero-top">
+              <span class="hero-badge">PINNED · ${st.sub}</span>
+              <span class="hero-icon">${pinnedItem.emoji}</span>
+            </div>
+            <div class="hero-main">
+              <div>
+                <div class="hero-title">${escapeHtml(pinnedItem.title)}</div>
+                <div class="hero-date">${formatKoreanDate(pinnedItem.date)}</div>
+              </div>
+              <div class="hero-dday ${st.compact ? 'compact' : ''}">${st.label}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      items.forEach(item => {
+        const st = calcStatus(item);
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.onclick = () => openDetail(item.id);
+        card.innerHTML = `
+          <div class="item-left">
+            <div class="item-emoji">${item.emoji}</div>
+            <div style="min-width:0;">
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              <div class="item-sub">${formatKoreanDate(item.date)}${item.memo ? ' · ' + escapeHtml(item.memo) : ''}</div>
+            </div>
+          </div>
+          <div class="item-right">
+            <div class="item-dday ${st.cls} ${st.compact ? 'compact' : ''}">${st.label}</div>
+            <div class="item-unit-tag">${st.sub}</div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function openForm(item = null) {
+      editingId = item ? item.id : null;
+      document.getElementById('formModalTitle').textContent = item ? '디데이 수정' : '새 디데이';
+      document.getElementById('inputTitle').value = item ? item.title : '';
+      document.getElementById('inputDate').value = item ? item.date : getToday().toISOString().split('T')[0];
+      document.getElementById('inputMemo').value = item ? (item.memo || '') : '';
+      document.getElementById('inputPinned').checked = item ? !!item.pinned : (items.length === 0);
+      document.getElementById('deleteBtn').style.display = item ? 'block' : 'none';
+
+      selectedEmoji = item ? item.emoji : '❤️';
+      selectedTheme = item ? item.theme : 'blue';
+      selectUnit(item ? (item.unit || 'day') : 'day');
+
+      const mode = item ? item.mode : 'dday';
+      document.querySelector(`input[name="calcMode"][value="${mode}"]`).checked = true;
+
+      renderPickers();
+      document.getElementById('formModal').classList.add('open');
+    }
+
+    function selectUnit(u) {
+      selectedUnit = u;
+      document.querySelectorAll('#unitGrid .unit-opt').forEach(el => {
+        el.classList.toggle('selected', el.dataset.u === u);
+      });
+    }
+
+    function renderPickers() {
+      const emojiGrid = document.getElementById('emojiGrid');
+      emojiGrid.innerHTML = EMOJIS.map(e =>
+        `<div class="emoji-opt ${e === selectedEmoji ? 'selected' : ''}" onclick="selectEmoji('${e}')">${e}</div>`
+      ).join('');
+
+      const colorRow = document.getElementById('colorRow');
+      colorRow.innerHTML = THEMES.map(t =>
+        `<div class="color-opt ${t.id === selectedTheme ? 'selected' : ''}" style="background:${t.color}" onclick="selectTheme('${t.id}')"></div>`
+      ).join('');
+    }
+
+    function selectEmoji(e) { selectedEmoji = e; renderPickers(); }
+    function selectTheme(t) { selectedTheme = t; renderPickers(); }
+
+    function saveItem() {
+      const title = document.getElementById('inputTitle').value.trim();
+      const date = document.getElementById('inputDate').value;
+      if (!title || !date) {
+        alert('이름과 날짜를 모두 입력해주세요.');
+        return;
+      }
+      const memo = document.getElementById('inputMemo').value.trim();
+      const mode = document.querySelector('input[name="calcMode"]:checked').value;
+      const pinned = document.getElementById('inputPinned').checked;
+
+      if (pinned) items.forEach(i => i.pinned = false);
+
+      if (editingId) {
+        const idx = items.findIndex(i => i.id === editingId);
+        if (idx > -1) {
+          items[idx] = {
+            ...items[idx], title, date, memo, mode,
+            unit: selectedUnit, emoji: selectedEmoji, theme: selectedTheme, pinned
+          };
+        }
+      } else {
+        items.unshift({
+          id: Date.now().toString(),
+          title, date, memo, mode,
+          unit: selectedUnit,
+          emoji: selectedEmoji,
+          theme: selectedTheme,
+          pinned
+        });
+      }
+
+      saveToStorage();
+      closeModal('formModal');
+      render();
+    }
+
+    function deleteItem() {
+      if (!editingId) return;
+      if (confirm('이 디데이를 삭제할까요?')) {
+        items = items.filter(i => i.id !== editingId);
+        saveToStorage();
+        closeModal('formModal');
+        render();
+      }
+    }
+
+    function openDetail(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      viewingId = id;
+      const st = calcStatus(item);
+      const base = parseLocalDate(item.date);
+      const today = getToday();
+      const msPerDay = 1000 * 60 * 60 * 24;
+
+      const isDayOne = item.mode === 'dayone';
+      const targetForConv = item.mode === 'annual' ? (() => {
+        let next = new Date(today.getFullYear(), base.getMonth(), base.getDate());
+        if (next < today) next.setFullYear(today.getFullYear() + 1);
+        return next;
+      })() : base;
+
+      const convDay = formatByUnit(today, targetForConv, 'day', isDayOne).label;
+      const convWeek = formatByUnit(today, targetForConv, 'week', isDayOne).label;
+      const convMonth = formatByUnit(today, targetForConv, 'month', isDayOne).label;
+      const convYear = formatByUnit(today, targetForConv, 'year', isDayOne).label;
+
+      let milestonesHtml = '';
+      if (item.mode === 'dayone' || item.mode === 'annual') {
+        const list = [];
+        for (let d = 100; d <= 3000; d += 100) {
+          const dt = new Date(base);
+          dt.setDate(dt.getDate() + d - 1);
+          const diff = Math.round((dt - today) / msPerDay);
+          if (diff >= 0 && list.length < 4) {
+            list.push({ name: `${d}일`, date: dt, diff });
+          }
+        }
+        for (let y = 1; y <= 30; y++) {
+          const dt = new Date(base.getFullYear() + y, base.getMonth(), base.getDate());
+          const diff = Math.round((dt - today) / msPerDay);
+          if (diff >= 0 && list.length < 7) {
+            list.push({ name: `${y}주년`, date: dt, diff });
+          }
+        }
+        list.sort((a, b) => a.diff - b.diff);
+        if (list.length > 0) {
+          milestonesHtml = `
+            <div class="form-group">
+              <span class="form-label">다가오는 기념일 자동 계산</span>
+              ${list.slice(0, 5).map(m => `
+                <div class="milestone-row">
+                  <span><b>${m.name}</b> (${m.date.getFullYear()}.${m.date.getMonth()+1}.${m.date.getDate()})</span>
+                  <span style="color:var(--accent); font-weight:700;">${m.diff === 0 ? '오늘!' : 'D-' + m.diff}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        <div class="hero-card theme-${item.theme}" style="cursor:default;">
+          <div class="hero-top">
+            <span class="hero-badge">${st.sub}</span>
+            <span class="hero-icon">${item.emoji}</span>
+          </div>
+          <div class="hero-main">
+            <div>
+              <div class="hero-title">${escapeHtml(item.title)}</div>
+              <div class="hero-date">${formatKoreanDate(item.date)}</div>
+            </div>
+            <div class="hero-dday ${st.compact ? 'compact' : ''}">${st.label}</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">단위별 환산 보기</span>
+          <div class="conv-grid">
+            <div class="conv-box">
+              <div class="conv-label">일 (Day)</div>
+              <div class="conv-val">${convDay}</div>
+            </div>
+            <div class="conv-box">
+              <div class="conv-label">주 (Week)</div>
+              <div class="conv-val">${convWeek}</div>
+            </div>
+            <div class="conv-box">
+              <div class="conv-label">월 (Month)</div>
+              <div class="conv-val">${convMonth}</div>
+            </div>
+            <div class="conv-box">
+              <div class="conv-label">년 (Year)</div>
+              <div class="conv-val">${convYear}</div>
+            </div>
+          </div>
+        </div>
+
+        ${item.memo ? `<div class="form-group"><span class="form-label">메모</span><div>${escapeHtml(item.memo)}</div></div>` : ''}
+        ${milestonesHtml}
+      `;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function editCurrentItem() {
+      const item = items.find(i => i.id === viewingId);
+      closeModal('detailModal');
+      if (item) openForm(item);
+    }
+
+    function openBackup() {
+      document.getElementById('restoreInput').value = '';
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function copyBackup() {
+      const data = JSON.stringify(items);
+      navigator.clipboard.writeText(data).then(() => {
+        alert('백업 데이터가 클립보드에 복사되었습니다.');
+      }).catch(() => {
+        prompt('아래 코드를 전체 복사하세요:', data);
+      });
+    }
+
+    function restoreBackup() {
+      try {
+        const raw = document.getElementById('restoreInput').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error();
+        items = parsed;
+        saveToStorage();
+        closeModal('backupModal');
+        render();
+        alert('복원이 완료되었습니다.');
+      } catch (e) {
+        alert('올바른 백업 코드가 아닙니다.');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
